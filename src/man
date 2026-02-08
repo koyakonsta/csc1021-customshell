@@ -1,0 +1,35 @@
+//customshell// is a small commandline written in C. It currently supports the following internal commands:
+
+INTERNAL COMMANDS =============================================
+  cd [DIR]  | Change DIRectory; ".." is parent directory; shows current path if omitted
+  clear     | Clears the screen of text, resetting cursor to top-left position
+  dir [DIR] | List the contents of DIR dir., or current dir. if arg. omitted
+  environ   | List all of the environment variables
+  echo [TXT]| Prints ("echoes") text TXT back to the screen
+  help      | Display this help manual
+  pause     | Pause operation of the shell until ENTER is pressed
+  quit      | Exit shell
+
+EXTERNAL COMMANDS =============================================
+  Any external commands & programs available on the system can be called on this commandline, either by absolute/relative paths to the executable, or additionally, for programs present in any of the PATH directories, by name only.
+  [COMMAND] [arg1] [arg2] ...
+
+INPUT-OUTPUT REDIRECTION ======================================
+  Programs launched on the commandline typically operate on "stdin" (standard-input) and "stdout" (standard-output), which are by default the keyboard and terminal screen respectively. However, when desired, both the input and/or output of the launched program/command may be redirected to operate on selected files instead, i.e. reading input from a file, and writing its output into another. If output is redirected to a file the command's output will not be visible on the terminal.
+  This shell supports redirection; commands using redirection have the following general syntax:
+  [COMMAND] [arg] ... < [INPUTFILE] >(>) [OUTPUTFILE]
+                        ^                ^ File to output to 
+                        ^           (preceded by > for overwriting a file, or 
+                        ^           >> for appending, which tacks on additional
+                        ^           output to the end of the file)
+                        ^                  
+                        File to take input from (preceded by < arrow)
+
+  If the output file does not exist the shell will attempt to create it; if the input file does not exist the command will fail prior to the shell attempting execution.
+
+BACKGROUND EXECUTION ==========================================
+  To execute a command in the background, attach an ampersand "&" character to the end of your command you wish to execute.
+  [Additional Information] [When a command is entered on the commandline the shell will fork (clone itself into another process) and execute the command. This essentially involves the child process (the second copy) setting up input/output files and then "exec"-ing the command, replacing its "process image" with the command's; the instructions and data that compose the shell's forked copy or child process, somewhere in memory, are replaced by the intended command's. By default this will cause the actual parent shell process to wait for the child, which is now the executed command, to complete before accepting any further input or displaying the prompt text again. However in background mode the parent shell process will not wait for the child to finish and instead immediately return to displaying the prompt string and accepting user input. During background mode execution of the command the command program (i.e. the child process) may output to the terminal screen, resulting in text being printed over the prompt string which though appearing as a visual artifact does not mean that its output has been entered into the shell's command input line (the space the cursor lies on immediately after the prompt text) and user input may continue as normal.]
+
+ENVIRONMENT ===================================================
+  A system typically has a set of strings (text) called environment variables, which describe data on the system as well as any   required configuration options, using the form "KEY=VAL" where the value VAL may be accessed and modified by programs by referencing the environment variable KEY, i.e. a "key-value pair". When //customshell// starts it sets/creates an environment variable called SHELL to store the directory where it is located. As stated before, all of the system's currently stored environment variables can be listed by the [environ] command.
